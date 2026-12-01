@@ -1,0 +1,36 @@
+# Node & Frontend
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+!backend/.env.example
+
+# Python & Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# Machine Learning Artifacts & Large Datasets
+ml/datasets/raw/*.csv
+ml/datasets/cleaned/*.csv
+ml/models/*.joblib
+ml/models/*.pkl
+
+# Browser Testing
+.playwright-cli/
