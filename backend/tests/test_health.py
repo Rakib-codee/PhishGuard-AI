@@ -1,4 +1,4 @@
-"""API health and baseline configuration tests for Milestone 1."""
+"""API health and baseline configuration tests."""
 
 from fastapi.testclient import TestClient
 from app.main import app
@@ -14,10 +14,10 @@ def test_health_endpoint_returns_healthy_status() -> None:
     payload = response.json()
     assert payload["status"] == "healthy"
     assert payload["service"] == "PhishGuard AI API"
-    assert payload["version"] == "0.1.0"
-    assert payload["milestone"] == 1
+    assert payload["version"] == "1.0.0"
+    assert payload["milestone"] == 8
     assert "connected" in payload["database_status"]
-    assert payload["ml_engine_status"] == "pending_milestone_4"
+    assert payload["ml_engine_status"] == "ready"
     assert "timestamp" in payload
 
 

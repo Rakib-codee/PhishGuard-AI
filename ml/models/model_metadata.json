@@ -1,0 +1,28 @@
+{
+  "models": {
+    "random_forest": {
+      "artifact": "random_forest.joblib",
+      "algorithm": "RandomForestClassifier",
+      "hyperparameters": {
+        "class_weight": "balanced_subsample",
+        "max_depth": null,
+        "min_samples_split": 4,
+        "n_estimators": 200
+      }
+    },
+    "xgboost": {
+      "artifact": "xgboost.joblib",
+      "algorithm": "XGBClassifier",
+      "hyperparameters": {
+        "colsample_bytree": 0.9,
+        "learning_rate": 0.1,
+        "max_depth": 8,
+        "n_estimators": 300,
+        "subsample": 0.9
+      }
+    }
+  },
+  "best_model_by_roc_auc": "random_forest",
+  "random_seed": 42,
+  "trained_at": "2026-12-01T19:26:28.310583+00:00"
+}

@@ -1,6 +1,7 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import List
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -10,7 +11,7 @@ class Settings(BaseSettings):
     """Centralized settings for PhishGuard AI API."""
 
     app_name: str = "PhishGuard AI API"
-    app_version: str = "0.1.0"
+    app_version: str = "1.0.0"
     environment: str = "development"
     log_level: str = "INFO"
     database_url: str = "sqlite:///./phishguard.db"
@@ -18,6 +19,17 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ]
+    # Trained Joblib artifacts and evaluation report locations. Paths resolve
+    # relative to the backend directory by default (repo layout: ../ml/...).
+    model_dir: str = str(
+        Path(__file__).resolve().parents[2] / "ml" / "models"
+    )
+    evaluation_report_path: str = str(
+        Path(__file__).resolve().parents[2]
+        / "ml"
+        / "evaluation"
+        / "evaluation_report.json"
+    )
 
     model_config = SettingsConfigDict(
         env_file=".env",

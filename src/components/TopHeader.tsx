@@ -60,7 +60,7 @@ export function TopHeader({
           <div className="flex items-center gap-2 text-xs text-slate-400">
             <span className="truncate">PhishGuard AI</span>
             <span aria-hidden="true">/</span>
-            <span className="truncate text-slate-300">Milestone 1</span>
+            <span className="truncate text-slate-300">Full Platform</span>
             <span aria-hidden="true">·</span>
             <span className={`font-medium whitespace-nowrap ${statusTone}`}>
               {statusLabel}

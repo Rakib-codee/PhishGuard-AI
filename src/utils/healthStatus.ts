@@ -90,49 +90,49 @@ export const MILESTONE_ROADMAP: MilestoneItem[] = [
     title: 'Dataset Collection & Cleaning',
     summary:
       'PhishTank, OpenPhish, Tranco & UCI ingestion, deduplication, and domain-grouped split pipeline.',
-    status: 'next',
+    status: 'completed',
   },
   {
     week: 3,
     title: 'URL Feature Extraction Engine',
     summary:
       '18+ lexical and structural URL features with strict input validation and training/inference parity.',
-    status: 'planned',
+    status: 'completed',
   },
   {
     week: 4,
     title: 'ML Training & Evaluation',
     summary:
       'Random Forest and XGBoost training, confusion matrix, ROC-AUC evaluation, and Joblib artifacts.',
-    status: 'planned',
+    status: 'completed',
   },
   {
     week: 5,
     title: 'API, Database & Domain Intel',
     summary:
       'POST /api/scan, SQLite scan history, SSRF-guarded DNS/TLS/WHOIS checks, and risk scoring.',
-    status: 'planned',
+    status: 'completed',
   },
   {
     week: 6,
     title: 'Interactive Security Dashboard',
     summary:
       'Live URL scanner, explainability breakdowns, scan history filters, CSV export, and Recharts analytics.',
-    status: 'planned',
+    status: 'completed',
   },
   {
     week: 7,
     title: 'Integration & Security Verification',
     summary:
       'End-to-end API testing, SSRF & malformed-input verification, and frontend integration tests.',
-    status: 'planned',
+    status: 'completed',
   },
   {
     week: 8,
     title: 'Documentation & Final Demo',
     summary:
       'Methodology report, API documentation, testing report, and university evaluation walkthrough.',
-    status: 'planned',
+    status: 'completed',
   },
 ];
 

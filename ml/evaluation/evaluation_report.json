@@ -1,0 +1,153 @@
+{
+  "generated_at": "2026-12-01T19:26:28.310583+00:00",
+  "random_seed": 42,
+  "dataset": {
+    "train_rows": 19123,
+    "test_rows": 4869,
+    "features": 26,
+    "split_strategy": "domain-grouped stratified (80/20)"
+  },
+  "training_seconds": {
+    "random_forest": 0.49,
+    "xgboost": 0.62
+  },
+  "evaluations": {
+    "random_forest": {
+      "model": "random_forest",
+      "accuracy": 0.9926,
+      "precision": 0.993,
+      "recall": 0.9922,
+      "f1_score": 0.9926,
+      "roc_auc": 0.9998,
+      "false_positive_rate": 0.007,
+      "confusion_matrix": {
+        "true_negative": 2424,
+        "false_positive": 17,
+        "false_negative": 19,
+        "true_positive": 2409
+      }
+    },
+    "xgboost": {
+      "model": "xgboost",
+      "accuracy": 0.9934,
+      "precision": 0.9938,
+      "recall": 0.993,
+      "f1_score": 0.9934,
+      "roc_auc": 0.9998,
+      "false_positive_rate": 0.0061,
+      "confusion_matrix": {
+        "true_negative": 2426,
+        "false_positive": 15,
+        "false_negative": 17,
+        "true_positive": 2411
+      }
+    }
+  },
+  "top_feature_importances": {
+    "random_forest": [
+      {
+        "feature": "num_digits",
+        "importance": 0.2268,
+        "percentage": 22.68
+      },
+      {
+        "feature": "uses_https",
+        "importance": 0.2111,
+        "percentage": 21.11
+      },
+      {
+        "feature": "num_dots",
+        "importance": 0.1229,
+        "percentage": 12.29
+      },
+      {
+        "feature": "num_subdomains",
+        "importance": 0.1205,
+        "percentage": 12.05
+      },
+      {
+        "feature": "digit_ratio",
+        "importance": 0.1,
+        "percentage": 10.0
+      },
+      {
+        "feature": "url_length",
+        "importance": 0.069,
+        "percentage": 6.9
+      },
+      {
+        "feature": "path_length",
+        "importance": 0.049,
+        "percentage": 4.9
+      },
+      {
+        "feature": "num_slashes",
+        "importance": 0.0351,
+        "percentage": 3.51
+      },
+      {
+        "feature": "hostname_length",
+        "importance": 0.0173,
+        "percentage": 1.73
+      },
+      {
+        "feature": "has_ip_host",
+        "importance": 0.0166,
+        "percentage": 1.66
+      }
+    ],
+    "xgboost": [
+      {
+        "feature": "num_digits",
+        "importance": 0.6887,
+        "percentage": 68.87
+      },
+      {
+        "feature": "uses_https",
+        "importance": 0.2196,
+        "percentage": 21.96
+      },
+      {
+        "feature": "num_dots",
+        "importance": 0.0395,
+        "percentage": 3.95
+      },
+      {
+        "feature": "num_slashes",
+        "importance": 0.0234,
+        "percentage": 2.34
+      },
+      {
+        "feature": "num_underscores",
+        "importance": 0.0053,
+        "percentage": 0.53
+      },
+      {
+        "feature": "num_subdomains",
+        "importance": 0.0052,
+        "percentage": 0.52
+      },
+      {
+        "feature": "subdomain_hyphens",
+        "importance": 0.003,
+        "percentage": 0.3
+      },
+      {
+        "feature": "query_length",
+        "importance": 0.0019,
+        "percentage": 0.19
+      },
+      {
+        "feature": "num_params",
+        "importance": 0.0019,
+        "percentage": 0.19
+      },
+      {
+        "feature": "digit_ratio",
+        "importance": 0.0019,
+        "percentage": 0.19
+      }
+    ]
+  },
+  "best_model_by_roc_auc": "random_forest"
+}

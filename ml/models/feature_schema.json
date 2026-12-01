@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "feature_count": 26,
+  "feature_names": [
+    "url_length",
+    "hostname_length",
+    "path_length",
+    "query_length",
+    "num_dots",
+    "num_hyphens",
+    "num_underscores",
+    "num_slashes",
+    "num_digits",
+    "digit_ratio",
+    "num_special_chars",
+    "hostname_entropy",
+    "num_subdomains",
+    "subdomain_hyphens",
+    "tld_length",
+    "num_params",
+    "has_ip_host",
+    "uses_https",
+    "has_at_symbol",
+    "has_double_slash_redirect",
+    "has_non_default_port",
+    "has_hex_encoding",
+    "has_punycode",
+    "suspicious_keyword_count",
+    "brand_in_hostname_mismatch",
+    "is_shortening_service"
+  ],
+  "description": "Lexical/structural URL features extracted without network access. Order is contractual between training and inference."
+}

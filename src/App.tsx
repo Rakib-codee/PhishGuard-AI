@@ -1,16 +1,34 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { TopHeader } from './components/TopHeader';
 import { useBackendHealth } from './hooks/useBackendHealth';
 import { AboutPage } from './pages/AboutPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { MilestonePlaceholderPage } from './pages/MilestonePlaceholderPage';
-import type { PageId } from './types/api';
+import { HistoryPage } from './pages/HistoryPage';
+import { ModelInfoPage } from './pages/ModelInfoPage';
+import { ResultsPage } from './pages/ResultsPage';
+import { ScannerPage } from './pages/ScannerPage';
+import type { PageId, ScanResult } from './types/api';
 
 export default function App() {
   const [activePage, setActivePage] = useState<PageId>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [latestScan, setLatestScan] = useState<ScanResult | null>(null);
+  const [selectedScanId, setSelectedScanId] = useState<number | null>(null);
   const { health, isRefreshing, checkHealth } = useBackendHealth();
+
+  const handleScanComplete = useCallback((scan: ScanResult) => {
+    setLatestScan(scan);
+    setSelectedScanId(scan.id);
+    setActivePage('results');
+  }, []);
+
+  const handleSelectScanFromHistory = useCallback((scanId: number) => {
+    setLatestScan(null);
+    setSelectedScanId(scanId);
+    setActivePage('results');
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-[#0B1120] text-slate-100">
@@ -41,14 +59,27 @@ export default function App() {
               />
             )}
 
-            {activePage === 'about' && <AboutPage />}
+            {activePage === 'scanner' && (
+              <ScannerPage onScanComplete={handleScanComplete} />
+            )}
 
-            {activePage !== 'dashboard' && activePage !== 'about' && (
-              <MilestonePlaceholderPage
-                pageId={activePage}
-                onBackToDashboard={() => setActivePage('dashboard')}
+            {activePage === 'results' && (
+              <ResultsPage
+                scan={latestScan}
+                scanId={selectedScanId}
+                onNewScan={() => setActivePage('scanner')}
               />
             )}
+
+            {activePage === 'history' && (
+              <HistoryPage onSelectScan={handleSelectScanFromHistory} />
+            )}
+
+            {activePage === 'analytics' && <AnalyticsPage />}
+
+            {activePage === 'model-info' && <ModelInfoPage />}
+
+            {activePage === 'about' && <AboutPage />}
           </div>
         </main>
       </div>

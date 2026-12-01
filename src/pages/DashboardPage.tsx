@@ -1,10 +1,17 @@
+import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { HealthStatusPanel } from '../components/HealthStatusPanel';
-import type { HealthCheckResult, PageId } from '../types/api';
+import { fetchDashboardStats } from '../services/api';
+import type {
+  DashboardStats,
+  HealthCheckResult,
+  PageId,
+} from '../types/api';
 import {
   ENVIRONMENT_CAPABILITIES,
   MILESTONE_ROADMAP,
 } from '../utils/healthStatus';
+import { formatScanTime, truncateUrl } from '../utils/risk';
 
 interface DashboardPageProps {
   health: HealthCheckResult;
@@ -19,6 +26,29 @@ export function DashboardPage({
   onRefreshHealth,
   onNavigate,
 }: DashboardPageProps) {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+
+  useEffect(() => {
+    if (health.connectionStatus !== 'connected') {
+      return;
+    }
+    let cancelled = false;
+    fetchDashboardStats()
+      .then((result) => {
+        if (!cancelled) {
+          setStats(result);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setStats(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [health.connectionStatus, health.checkedAt]);
+
   const apiMetricValue =
     health.connectionStatus === 'connected'
       ? 'Connected'
@@ -31,6 +61,9 @@ export function DashboardPage({
   const dbMetricValue =
     health.data?.database_status ?? 'SQLite Configured';
 
+  const mlMetricValue =
+    health.data?.ml_engine_status === 'ready' ? '2 / 2 Ready' : 'Not Trained';
+
   return (
     <div className="space-y-8">
       <section
@@ -38,12 +71,12 @@ export function DashboardPage({
         className="grid grid-cols-1 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-[#111827] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
       >
         <div className="p-5">
-          <p className="text-xs font-medium text-slate-400">Active Milestone</p>
+          <p className="text-xs font-medium text-slate-400">Total URLs Scanned</p>
           <p className="mt-2 font-display text-2xl font-bold text-slate-100 tabular-nums">
-            Week 1 / 8
+            {stats ? stats.total_scans.toLocaleString() : '—'}
           </p>
           <p className="mt-1 text-xs text-teal-400">
-            Foundation &amp; Health API
+            Persistent SQLite scan log
           </p>
         </div>
 
@@ -70,13 +103,70 @@ export function DashboardPage({
         <div className="p-5 sm:border-l sm:border-t sm:border-slate-800 lg:border-l-0 lg:border-t-0">
           <p className="text-xs font-medium text-slate-400">Trained ML Models</p>
           <p className="mt-2 font-display text-2xl font-bold text-slate-100 tabular-nums">
-            0 / 2
+            {mlMetricValue}
           </p>
           <p className="mt-1 text-xs text-slate-400">
-            RF &amp; XGBoost in Week 4
+            Random Forest &amp; XGBoost ensemble
           </p>
         </div>
       </section>
+
+      {stats && stats.recent_scans.length > 0 && (
+        <section
+          aria-labelledby="recent-scans-heading"
+          className="rounded-xl border border-slate-800 bg-[#111827] p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+            <div>
+              <h2
+                id="recent-scans-heading"
+                className="font-display text-lg font-semibold text-slate-100"
+              >
+                Recent Scans
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                {stats.phishing_detected} phishing · {stats.suspicious_detected} suspicious · {stats.legitimate_detected} legitimate detected overall
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('history')}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-400 hover:text-blue-300 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+            >
+              <span>Full History</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+          <ul className="mt-4 divide-y divide-slate-800/80">
+            {stats.recent_scans.map((scan) => (
+              <li
+                key={scan.id}
+                className="flex items-center justify-between gap-4 py-3"
+              >
+                <span className="min-w-0 truncate font-mono text-xs text-teal-400">
+                  {truncateUrl(scan.url)}
+                </span>
+                <span className="flex shrink-0 items-center gap-3 text-xs">
+                  <span
+                    className={
+                      scan.risk_category === 'High'
+                        ? 'font-semibold text-red-400'
+                        : scan.risk_category === 'Medium'
+                          ? 'font-semibold text-amber-400'
+                          : 'font-semibold text-emerald-400'
+                    }
+                  >
+                    {scan.risk_score.toFixed(0)}/100
+                  </span>
+                  <span className="text-slate-500 tabular-nums">
+                    {formatScanTime(scan.created_at)}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <HealthStatusPanel
         health={health}

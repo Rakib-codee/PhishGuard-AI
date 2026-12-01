@@ -6,7 +6,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.config import get_settings
+from app.database import Base, engine
 from app.routes.health import router as health_router
+from app.routes.model_info import router as model_info_router
+from app.routes.scans import router as scans_router
 
 
 def configure_logging(level_name: str) -> None:
@@ -68,6 +71,13 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(health_router, prefix="/api")
+    app.include_router(scans_router, prefix="/api")
+    app.include_router(model_info_router, prefix="/api")
+
+    # Create database tables on startup (SQLite-first local persistence).
+    from app.models.scan import ScanRecord  # noqa: F401 - register ORM model
+
+    Base.metadata.create_all(bind=engine)
 
     @app.get("/", include_in_schema=False)
     def root() -> dict[str, str]:

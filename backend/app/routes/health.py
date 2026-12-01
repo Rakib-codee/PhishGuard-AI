@@ -5,6 +5,7 @@ from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
 from app.config import get_settings
 from app.database import check_database_connection
+from app.ml.inference import ml_engine
 from app.schemas.health import HealthResponse
 
 
@@ -25,10 +26,10 @@ def get_health() -> JSONResponse | HealthResponse:
         status="healthy" if db_ok else "degraded",
         service=settings.app_name,
         version=settings.app_version,
-        milestone=1,
+        milestone=8,
         environment=settings.environment,
         database_status=db_status,
-        ml_engine_status="pending_milestone_4",
+        ml_engine_status=ml_engine.status,
         timestamp=datetime.now(timezone.utc),
     )
 

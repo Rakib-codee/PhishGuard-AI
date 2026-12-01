@@ -28,31 +28,31 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'scanner',
     label: 'URL Scanner',
-    milestoneNote: 'Weeks 3–5',
+    milestoneNote: 'Active',
     icon: Activity,
   },
   {
     id: 'results',
     label: 'Scan Results',
-    milestoneNote: 'Weeks 5–6',
+    milestoneNote: 'Active',
     icon: FileSearch,
   },
   {
     id: 'history',
     label: 'Scan History',
-    milestoneNote: 'Weeks 5–6',
+    milestoneNote: 'Active',
     icon: History,
   },
   {
     id: 'analytics',
     label: 'Analytics',
-    milestoneNote: 'Week 6',
+    milestoneNote: 'Active',
     icon: BarChart3,
   },
   {
     id: 'model-info',
     label: 'Model Info',
-    milestoneNote: 'Week 4',
+    milestoneNote: 'Active',
     icon: Cpu,
   },
   {
@@ -161,7 +161,7 @@ export function Sidebar({
         </nav>
 
         <div className="border-t border-slate-800 px-5 py-4 text-xs leading-relaxed text-slate-400">
-          <p className="font-medium text-slate-300">Milestone 1 Baseline</p>
+          <p className="font-medium text-slate-300">PhishGuard AI v1.0</p>
           <p className="mt-1">
             Risk estimator only. Never guarantees that any website is safe.
           </p>

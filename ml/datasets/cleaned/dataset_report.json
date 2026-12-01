@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-12-01T19:26:25.095753+00:00",
+  "random_seed": 42,
+  "test_fraction_target": 0.2,
+  "split_strategy": "domain-grouped (no domain appears in both splits)",
+  "sources": {
+    "phishing": "Phishing.Database phishing-links-ACTIVE.txt",
+    "legitimate": "Tranco top-1m (https scheme, root path)"
+  },
+  "counts": {
+    "total": 23992,
+    "phishing": 11994,
+    "legitimate": 11998,
+    "train": 19123,
+    "test": 4869,
+    "train_domains": 12132,
+    "test_domains": 3295
+  }
+}

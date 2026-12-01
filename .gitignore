@@ -28,7 +28,11 @@ env/
 
 # Machine Learning Artifacts & Large Datasets
 ml/datasets/raw/*.csv
+ml/datasets/raw/*.txt
+ml/datasets/raw/*.zip
 ml/datasets/cleaned/*.csv
+ml/datasets/train/*.csv
+ml/datasets/test/*.csv
 ml/models/*.joblib
 ml/models/*.pkl
 

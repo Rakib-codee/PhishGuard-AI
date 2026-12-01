@@ -58,10 +58,9 @@ test('buildHealthErrorResult produces clear offline explanation on 503', () => {
   assert.ok(result.errorMessage?.includes('port 8001'));
 });
 
-test('roadmap marks only week 1 as completed in Milestone 1', () => {
+test('roadmap marks all eight milestones completed in the final platform', () => {
   const completed = MILESTONE_ROADMAP.filter((m) => m.status === 'completed');
-  assert.equal(completed.length, 1);
-  assert.equal(completed[0].week, 1);
+  assert.equal(completed.length, 8);
   assert.equal(MILESTONE_ROADMAP.length, 8);
   assert.ok(ENVIRONMENT_CAPABILITIES.length >= 4);
 });
