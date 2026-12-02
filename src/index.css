@@ -1,20 +1,52 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Monospace font leads for the hacker vibe */
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  /* Optional: Add neon green to your theme colors for easy use (e.g., text-hacker-green) */
+  --color-hacker-green: #00ff41;
+  --color-hacker-dark: #050505;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #0b1120;
-    color: #f1f5f9;
+    /* Deep black background */
+    background-color: #050505; 
+    /* Terminal green text */
+    color: #00ff41; 
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+    /* Glowing effect for headers */
+    text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+    letter-spacing: -0.05em;
+    font-weight: 700;
+  }
+
+  /* Optional: Give body paragraphs and lists a slightly dimmer green so headers pop more */
+  p, li, span {
+    color: #20c95b; /* Slightly softer terminal green */
+  }
+
+  /* Custom scrollbar for that command-line feel */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0a0a0a;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #00ff41;
+    border-radius: 2px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #00cc33;
   }
 }
 
