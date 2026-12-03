@@ -1,30 +1,64 @@
 export function AboutPage() {
+  const technologies = [
+    ['Frontend', 'React 19, TypeScript, Vite, Tailwind, Axios, Recharts'],
+    ['Backend', 'Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Uvicorn'],
+    ['ML Engine', 'Scikit-learn, XGBoost, Pandas, NumPy, Joblib'],
+    ['Storage', 'SQLite (dev) · PostgreSQL-compatible'],
+  ];
+
+  const securityControls = [
+    'Submitted websites are never visited, rendered, or executed.',
+    'Restrictive CORS origins configured via environment settings.',
+    'Parameterized SQLAlchemy queries and centralized error handling.',
+    'SSRF, private-IP, and redirect restrictions for Milestone 5 lookups.',
+  ];
+
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      <section className="rounded-xl border border-slate-800 bg-[#111827] p-6 sm:p-8">
-        <p className="text-xs font-medium text-teal-400">
-          University Cybersecurity &amp; ML Engineering Project · 8-Week Timeline
+    <main className="pg-about">
+      <header className="pg-about-header">
+        <div className="pg-eyebrow">
+          <span className="pg-eyebrow-indicator" />
+          PROJECT DOCUMENTATION
+        </div>
+        <h1 className="pg-about-title">About PhishGuard AI</h1>
+        <p className="pg-about-subtitle">
+          Platform overview, system architecture, technologies, and security
+          implementation.
         </p>
-        <h2 className="mt-2 font-display text-2xl font-bold text-slate-100">
-          PhishGuard AI Platform
-        </h2>
-        <p className="mt-3 text-sm leading-relaxed text-slate-300">
-          PhishGuard AI analyzes submitted URLs to estimate whether a link exhibits
-          Legitimate, Suspicious, or Phishing characteristics. The platform separates
-          lexical machine learning inference (performed strictly on URL structure without
-          visiting the target website) from optional, SSRF-hardened domain intelligence checks.
+      </header>
+
+      <section className="pg-about-hero">
+        <div className="pg-about-hero-top">
+          <span className="pg-about-tag">CYBERSECURITY &amp; ML ENGINEERING</span>
+          <span className="pg-about-timeline">8-WEEK PROJECT</span>
+        </div>
+
+        <h2>PhishGuard AI Platform</h2>
+        <p>
+          PhishGuard AI analyzes submitted URLs to estimate whether a link
+          exhibits Legitimate, Suspicious, or Phishing characteristics. It
+          separates lexical machine learning inference, performed strictly on
+          URL structure without visiting the target website, from optional,
+          SSRF-hardened domain intelligence checks.
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-slate-400">
-          No automated analyzer can guarantee that a website is safe. PhishGuard AI reports
-          interpretable risk indicators, uncertainty states, and precautionary guidance.
+        <p className="pg-about-disclaimer">
+          No automated analyzer can guarantee that a website is safe. PhishGuard
+          AI reports interpretable risk indicators, uncertainty states, and
+          precautionary guidance.
         </p>
       </section>
 
-      <section className="rounded-xl border border-slate-800 bg-[#111827] p-6 sm:p-8">
-        <h3 className="font-display text-lg font-semibold text-slate-100">
-          Modular System Architecture
-        </h3>
-        <pre className="mt-4 overflow-x-auto rounded-lg border border-slate-800 bg-[#0B1120] p-4 font-mono text-xs leading-relaxed text-slate-300">
+      <section className="pg-about-panel">
+        <div className="pg-about-section-heading">
+          <div>
+            <span className="pg-section-kicker">SYSTEM DESIGN</span>
+            <h2>Modular System Architecture</h2>
+            <p>High-level request and analysis workflow</p>
+          </div>
+          <span className="pg-about-section-number">01</span>
+        </div>
+
+        <pre className="pg-architecture">
 {`USER
   |
   v
@@ -54,51 +88,54 @@ ML CLASSIFICATION    DNS / TLS / WHOIS
         </pre>
       </section>
 
-      <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-[#111827] p-6">
-          <h3 className="font-display text-base font-semibold text-slate-100">
-            Technology Stack
-          </h3>
-          <dl className="mt-4 space-y-3 text-sm">
-            <div className="flex justify-between gap-4 border-b border-slate-800/80 pb-2">
-              <dt className="text-slate-400">Frontend</dt>
-              <dd className="text-right text-slate-200">
-                React 19, TypeScript, Vite, Tailwind, Axios, Recharts
-              </dd>
+      <div className="pg-about-grid">
+        <section className="pg-about-panel">
+          <div className="pg-about-section-heading">
+            <div>
+              <span className="pg-section-kicker">IMPLEMENTATION</span>
+              <h2>Technology Stack</h2>
+              <p>Core frameworks, libraries, and infrastructure</p>
             </div>
-            <div className="flex justify-between gap-4 border-b border-slate-800/80 pb-2">
-              <dt className="text-slate-400">Backend</dt>
-              <dd className="text-right text-slate-200">
-                Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Uvicorn
-              </dd>
-            </div>
-            <div className="flex justify-between gap-4 border-b border-slate-800/80 pb-2">
-              <dt className="text-slate-400">ML Engine</dt>
-              <dd className="text-right text-slate-200">
-                Scikit-learn, XGBoost, Pandas, NumPy, Joblib
-              </dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-slate-400">Storage</dt>
-              <dd className="text-right text-slate-200">
-                SQLite (dev) · PostgreSQL-compatible
-              </dd>
-            </div>
-          </dl>
-        </div>
+            <span className="pg-about-section-number">02</span>
+          </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#111827] p-6">
-          <h3 className="font-display text-base font-semibold text-slate-100">
-            Security Controls
-          </h3>
-          <ul className="mt-4 space-y-2 text-sm text-slate-300">
-            <li>· Submitted websites are never visited, rendered, or executed</li>
-            <li>· Restrictive CORS origins configured via environment settings</li>
-            <li>· Parameterized SQLAlchemy queries and centralized error handling</li>
-            <li>· SSRF, private-IP, and redirect restrictions for Milestone 5 lookups</li>
+          <dl className="pg-tech-list">
+            {technologies.map(([name, value]) => (
+              <div key={name} className="pg-tech-row">
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="pg-about-panel">
+          <div className="pg-about-section-heading">
+            <div>
+              <span className="pg-section-kicker">PROTECTIVE MEASURES</span>
+              <h2>Security Controls</h2>
+              <p>Key safeguards and implementation practices</p>
+            </div>
+            <span className="pg-about-section-number">03</span>
+          </div>
+
+          <ul className="pg-security-list">
+            {securityControls.map((control) => (
+              <li key={control}>
+                <span className="pg-security-check" aria-hidden="true">✓</span>
+                <span>{control}</span>
+              </li>
+            ))}
           </ul>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
+
+      <footer className="pg-about-footer">
+        <span className="pg-about-footer-indicator" />
+        <span>PHISHGUARD AI</span>
+        <span className="pg-about-footer-divider">/</span>
+        <span>PROJECT DOCUMENTATION</span>
+      </footer>
+    </main>
   );
 }
