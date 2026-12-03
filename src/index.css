@@ -53,3 +53,859 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+
+/* ==========================================
+   PHISHGUARD AI — CYBERSECURITY ANIMATIONS
+========================================== */
+
+@keyframes sidebarEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Smooth scrollbar */
+aside nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+aside nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+aside nav::-webkit-scrollbar-thumb {
+  background: rgba(52, 211, 153, 0.15);
+  border-radius: 10px;
+}
+
+aside nav::-webkit-scrollbar-thumb:hover {
+  background: rgba(52, 211, 153, 0.4);
+}
+
+/* Respect accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+  aside *,
+  aside *::before,
+  aside *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+
+/* =========================================================
+   PHISHGUARD AI — DASHBOARD
+   Enterprise SOC visual system
+   ========================================================= */
+
+.pg-dashboard {
+  --pg-bg: #090f1a;
+  --pg-surface: #111c2d;
+  --pg-surface-inner: #0d1726;
+  --pg-surface-hover: #18263a;
+  --pg-border: #263449;
+  --pg-border-soft: rgba(148, 163, 184, 0.12);
+
+  --pg-blue: #3b82f6;
+  --pg-blue-light: #60a5fa;
+  --pg-green: #22c55e;
+  --pg-amber: #f59e0b;
+  --pg-red: #ef4444;
+  --pg-cyan: #38bdf8;
+
+  --pg-text: #e2e8f0;
+  --pg-text-secondary: #94a3b8;
+  --pg-text-muted: #64748b;
+
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: var(--pg-text);
+}
+
+/* =========================================================
+   DASHBOARD HEADER
+   ========================================================= */
+
+.pg-dashboard-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 4px 0 2px;
+}
+
+.pg-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  color: var(--pg-blue-light);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.pg-eyebrow-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pg-blue);
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+}
+
+.pg-dashboard-title {
+  margin: 0;
+  color: #f1f5f9;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.pg-dashboard-description {
+  max-width: 680px;
+  margin: 10px 0 0;
+  color: var(--pg-text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.pg-dashboard-header-meta {
+  flex-shrink: 0;
+  padding-bottom: 4px;
+}
+
+.pg-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  border-radius: 7px;
+  background: rgba(34, 197, 94, 0.06);
+  color: #86efac;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pg-live-indicator > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pg-green);
+  box-shadow: 0 0 9px rgba(34, 197, 94, 0.5);
+}
+
+/* =========================================================
+   METRIC CARDS
+   ========================================================= */
+
+.pg-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pg-metric-card {
+  position: relative;
+  min-width: 0;
+  padding: 19px 20px 17px;
+  overflow: hidden;
+  border: 1px solid var(--pg-border);
+  border-radius: 10px;
+  background: var(--pg-surface);
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    transform 180ms ease;
+}
+
+.pg-metric-card:hover {
+  border-color: #3a4d68;
+  background: #132035;
+  transform: translateY(-2px);
+}
+
+.pg-metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pg-metric-label {
+  overflow: hidden;
+  color: var(--pg-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pg-metric-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.pg-metric-icon.is-blue {
+  border-color: rgba(59, 130, 246, 0.2);
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--pg-blue-light);
+}
+
+.pg-metric-icon.is-info {
+  border-color: rgba(56, 189, 248, 0.2);
+  background: rgba(56, 189, 248, 0.1);
+  color: var(--pg-cyan);
+}
+
+.pg-metric-icon.is-success {
+  border-color: rgba(34, 197, 94, 0.2);
+  background: rgba(34, 197, 94, 0.1);
+  color: #86efac;
+}
+
+.pg-metric-icon.is-warning {
+  border-color: rgba(245, 158, 11, 0.2);
+  background: rgba(245, 158, 11, 0.1);
+  color: #fbbf24;
+}
+
+.pg-metric-icon.is-danger {
+  border-color: rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+}
+
+.pg-metric-value {
+  margin: 17px 0 13px;
+  overflow: hidden;
+  color: #f1f5f9;
+  font-size: clamp(21px, 2vw, 27px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-metric-value-compact {
+  font-size: clamp(17px, 1.6vw, 21px);
+}
+
+.pg-metric-value.is-success {
+  color: #4ade80;
+}
+
+.pg-metric-value.is-info {
+  color: #7dd3fc;
+}
+
+.pg-metric-value.is-warning {
+  color: #fbbf24;
+}
+
+.pg-metric-value.is-danger {
+  color: #f87171;
+}
+
+.pg-metric-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--pg-text-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.pg-metric-footer > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pg-metric-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--pg-text-muted);
+}
+
+.pg-metric-dot.is-blue {
+  background: var(--pg-blue);
+}
+
+.pg-metric-dot.is-info {
+  background: var(--pg-cyan);
+}
+
+.pg-metric-dot.is-success {
+  background: var(--pg-green);
+}
+
+.pg-metric-dot.is-warning {
+  background: var(--pg-amber);
+}
+
+.pg-metric-dot.is-danger {
+  background: var(--pg-red);
+}
+
+.pg-metric-monospace {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* =========================================================
+   COMMON PANEL
+   ========================================================= */
+
+.pg-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--pg-border);
+  border-radius: 10px;
+  background: var(--pg-surface);
+}
+
+.pg-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--pg-border-soft);
+}
+
+.pg-section-kicker {
+  margin-bottom: 7px;
+  color: var(--pg-blue-light);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.pg-panel-title {
+  margin: 0;
+  color: #f1f5f9;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.pg-panel-description {
+  margin: 6px 0 0;
+  color: var(--pg-text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.pg-text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 7px 0 7px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--pg-blue-light);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.pg-text-link:hover {
+  color: #bfdbfe;
+}
+
+.pg-text-link svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 160ms ease;
+}
+
+.pg-text-link:hover svg {
+  transform: translateX(3px);
+}
+
+.pg-text-link:focus-visible {
+  outline: 2px solid var(--pg-blue-light);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* =========================================================
+   RECENT SCANS
+   ========================================================= */
+
+.pg-recent-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+
+.pg-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 0;
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--pg-border-soft);
+}
+
+.pg-recent-row:last-child {
+  border-bottom: 0;
+}
+
+.pg-recent-url {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  overflow: hidden;
+  color: #cbd5e1;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+}
+
+.pg-recent-url > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pg-recent-url-indicator {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--pg-blue-light);
+}
+
+.pg-recent-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.pg-risk-score {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-risk-score span {
+  margin-left: 2px;
+  color: var(--pg-text-muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.pg-risk-score.is-success {
+  color: #4ade80;
+}
+
+.pg-risk-score.is-warning {
+  color: #fbbf24;
+}
+
+.pg-risk-score.is-danger {
+  color: #f87171;
+}
+
+.pg-recent-time {
+  color: var(--pg-text-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   HEALTH PANEL
+   ========================================================= */
+
+.pg-health-section {
+  min-width: 0;
+}
+
+/*
+  HealthStatusPanel retains its own component styling.
+  This wrapper only controls its placement.
+*/
+
+/* =========================================================
+   LOWER DASHBOARD GRID
+   ========================================================= */
+
+.pg-dashboard-lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.pg-environment-panel,
+.pg-roadmap-panel {
+  height: 100%;
+  min-width: 0;
+}
+
+/* =========================================================
+   ENVIRONMENT TABLE
+   ========================================================= */
+
+.pg-table-wrapper {
+  width: 100%;
+  margin-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+.pg-environment-table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.pg-environment-table th {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--pg-border);
+  color: var(--pg-text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: bottom;
+}
+
+.pg-environment-table td {
+  padding: 15px 12px 15px 0;
+  border-bottom: 1px solid var(--pg-border-soft);
+  vertical-align: top;
+}
+
+.pg-environment-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.pg-environment-table tbody tr {
+  transition: background 150ms ease;
+}
+
+.pg-environment-table tbody tr:hover {
+  background: rgba(148, 163, 184, 0.035);
+}
+
+.pg-table-component {
+  display: block;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.pg-table-notes {
+  display: block;
+  margin-top: 4px;
+  color: var(--pg-text-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.pg-table-status {
+  display: inline-block;
+  color: #cbd5e1;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.pg-table-local {
+  display: inline-block;
+  color: #7dd3fc;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   MILESTONE ROADMAP
+   ========================================================= */
+
+.pg-roadmap-list {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-roadmap-item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 11px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--pg-border-soft);
+}
+
+.pg-roadmap-item:last-child {
+  border-bottom: 0;
+}
+
+.pg-roadmap-marker {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid var(--pg-border);
+  border-radius: 7px;
+  background: var(--pg-surface-inner);
+  color: var(--pg-text-secondary);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-roadmap-content {
+  min-width: 0;
+}
+
+.pg-roadmap-content h3 {
+  margin: 1px 0 0;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.pg-roadmap-content p {
+  margin: 5px 0 0;
+  color: var(--pg-text-secondary);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.pg-roadmap-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pg-roadmap-status > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pg-roadmap-status.is-success {
+  color: #4ade80;
+}
+
+.pg-roadmap-status.is-info {
+  color: #60a5fa;
+}
+
+.pg-roadmap-status.is-muted {
+  color: var(--pg-text-muted);
+}
+
+/* =========================================================
+   RESPONSIVE LAYOUT
+   ========================================================= */
+
+@media (max-width: 1200px) {
+  .pg-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pg-dashboard-lower-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .pg-dashboard {
+    gap: 18px;
+  }
+
+  .pg-dashboard-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pg-dashboard-header-meta {
+    padding-bottom: 0;
+  }
+
+  .pg-dashboard-title {
+    font-size: 25px;
+  }
+
+  .pg-dashboard-description {
+    font-size: 12px;
+  }
+
+  .pg-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .pg-metric-card {
+    padding: 15px;
+  }
+
+  .pg-metric-label {
+    font-size: 10px;
+  }
+
+  .pg-metric-icon {
+    width: 29px;
+    height: 29px;
+    font-size: 14px;
+  }
+
+  .pg-metric-value {
+    margin: 14px 0 11px;
+    font-size: 21px;
+  }
+
+  .pg-metric-value-compact {
+    font-size: 16px;
+  }
+
+  .pg-metric-footer {
+    font-size: 9px;
+  }
+
+  .pg-panel {
+    padding: 17px;
+  }
+
+  .pg-panel-header {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .pg-panel-title {
+    font-size: 14px;
+  }
+
+  .pg-panel-description {
+    font-size: 10px;
+  }
+
+  .pg-text-link {
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .pg-recent-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .pg-recent-url {
+    width: 100%;
+  }
+
+  .pg-recent-meta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .pg-roadmap-item {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .pg-roadmap-marker {
+    width: 28px;
+    height: 28px;
+  }
+
+  .pg-roadmap-status {
+    grid-column: 2;
+    margin-top: -3px;
+  }
+}
+
+@media (max-width: 420px) {
+  .pg-metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pg-metric-card {
+    padding: 16px;
+  }
+
+  .pg-panel-header {
+    flex-direction: column;
+  }
+
+  .pg-panel-header .pg-text-link {
+    align-self: flex-start;
+    padding-left: 0;
+  }
+
+  .pg-dashboard-title {
+    font-size: 23px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY & MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-dashboard *,
+  .pg-dashboard *::before,
+  .pg-dashboard *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

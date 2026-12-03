@@ -30,9 +30,12 @@ export function DashboardPage({
 
   useEffect(() => {
     if (health.connectionStatus !== 'connected') {
+      setStats(null);
       return;
     }
+
     let cancelled = false;
+
     fetchDashboardStats()
       .then((result) => {
         if (!cancelled) {
@@ -44,6 +47,7 @@ export function DashboardPage({
           setStats(null);
         }
       });
+
     return () => {
       cancelled = true;
     };
@@ -58,175 +62,261 @@ export function DashboardPage({
           ? 'Degraded'
           : 'Offline';
 
+  const apiStatusClass =
+    health.connectionStatus === 'connected'
+      ? 'is-success'
+      : health.connectionStatus === 'checking'
+        ? 'is-info'
+        : health.connectionStatus === 'degraded'
+          ? 'is-warning'
+          : 'is-danger';
+
   const dbMetricValue =
     health.data?.database_status ?? 'SQLite Configured';
 
   const mlMetricValue =
-    health.data?.ml_engine_status === 'ready' ? '2 / 2 Ready' : 'Not Trained';
+    health.data?.ml_engine_status === 'ready'
+      ? '2 / 2 Ready'
+      : 'Not Trained';
+
+  const mlStatusClass =
+    health.data?.ml_engine_status === 'ready'
+      ? 'is-success'
+      : 'is-warning';
 
   return (
-    <div className="space-y-8">
-      <section
-        aria-label="Platform Foundation Summary"
-        className="grid grid-cols-1 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-[#111827] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
-      >
-        <div className="p-5">
-          <p className="text-xs font-medium text-slate-400">Total URLs Scanned</p>
-          <p className="mt-2 font-display text-2xl font-bold text-slate-100 tabular-nums">
-            {stats ? stats.total_scans.toLocaleString() : '—'}
-          </p>
-          <p className="mt-1 text-xs text-teal-400">
-            Persistent SQLite scan log
+    <main className="pg-dashboard">
+      {/* Dashboard introduction */}
+      <section className="pg-dashboard-header">
+        <div>
+          <div className="pg-eyebrow">
+            <span className="pg-eyebrow-indicator" />
+            SECURITY OPERATIONS CENTER
+          </div>
+
+          <h1 className="pg-dashboard-title">Dashboard Overview</h1>
+
+          <p className="pg-dashboard-description">
+            Monitor platform health, machine learning services, and URL threat
+            detection activity from one central workspace.
           </p>
         </div>
 
-        <div className="p-5 sm:border-l sm:border-slate-800 lg:border-l-0">
-          <p className="text-xs font-medium text-slate-400">FastAPI Service</p>
-          <p className="mt-2 font-display text-2xl font-bold text-slate-100">
-            {apiMetricValue}
-          </p>
-          <p className="mt-1 font-mono text-xs text-slate-400">
-            GET /api/health
-          </p>
-        </div>
-
-        <div className="p-5 sm:border-t sm:border-slate-800 lg:border-t-0">
-          <p className="text-xs font-medium text-slate-400">Database Layer</p>
-          <p className="mt-2 font-display text-xl font-bold text-slate-100">
-            {dbMetricValue}
-          </p>
-          <p className="mt-1 text-xs text-slate-400">
-            SQLAlchemy 2.0 · SQLite
-          </p>
-        </div>
-
-        <div className="p-5 sm:border-l sm:border-t sm:border-slate-800 lg:border-l-0 lg:border-t-0">
-          <p className="text-xs font-medium text-slate-400">Trained ML Models</p>
-          <p className="mt-2 font-display text-2xl font-bold text-slate-100 tabular-nums">
-            {mlMetricValue}
-          </p>
-          <p className="mt-1 text-xs text-slate-400">
-            Random Forest &amp; XGBoost ensemble
-          </p>
+        <div className="pg-dashboard-header-meta">
+          <span className="pg-live-indicator">
+            <span />
+            Platform Monitor
+          </span>
         </div>
       </section>
 
+      {/* Platform metrics */}
+      <section
+        aria-label="Platform Foundation Summary"
+        className="pg-metrics-grid"
+      >
+        <article className="pg-metric-card">
+          <div className="pg-metric-top">
+            <span className="pg-metric-label">Total URLs Scanned</span>
+            <span className="pg-metric-icon is-blue">
+              <span aria-hidden="true">↗</span>
+            </span>
+          </div>
+
+          <p className="pg-metric-value">
+            {stats ? stats.total_scans.toLocaleString() : '—'}
+          </p>
+
+          <div className="pg-metric-footer">
+            <span className="pg-metric-dot is-blue" />
+            <span>Persistent SQLite scan log</span>
+          </div>
+        </article>
+
+        <article className="pg-metric-card">
+          <div className="pg-metric-top">
+            <span className="pg-metric-label">FastAPI Service</span>
+            <span className={`pg-metric-icon ${apiStatusClass}`}>
+              <span aria-hidden="true">⌘</span>
+            </span>
+          </div>
+
+          <p className={`pg-metric-value ${apiStatusClass}`}>
+            {apiMetricValue}
+          </p>
+
+          <div className="pg-metric-footer">
+            <span className={`pg-metric-dot ${apiStatusClass}`} />
+            <span className="pg-metric-monospace">GET /api/health</span>
+          </div>
+        </article>
+
+        <article className="pg-metric-card">
+          <div className="pg-metric-top">
+            <span className="pg-metric-label">Database Layer</span>
+            <span className="pg-metric-icon is-info">
+              <span aria-hidden="true">▤</span>
+            </span>
+          </div>
+
+          <p className="pg-metric-value pg-metric-value-compact">
+            {dbMetricValue}
+          </p>
+
+          <div className="pg-metric-footer">
+            <span className="pg-metric-dot is-info" />
+            <span>SQLAlchemy 2.0 · SQLite</span>
+          </div>
+        </article>
+
+        <article className="pg-metric-card">
+          <div className="pg-metric-top">
+            <span className="pg-metric-label">Trained ML Models</span>
+            <span className={`pg-metric-icon ${mlStatusClass}`}>
+              <span aria-hidden="true">◈</span>
+            </span>
+          </div>
+
+          <p className={`pg-metric-value ${mlStatusClass}`}>
+            {mlMetricValue}
+          </p>
+
+          <div className="pg-metric-footer">
+            <span className={`pg-metric-dot ${mlStatusClass}`} />
+            <span>Random Forest &amp; XGBoost ensemble</span>
+          </div>
+        </article>
+      </section>
+
+      {/* Recent scans */}
       {stats && stats.recent_scans.length > 0 && (
         <section
           aria-labelledby="recent-scans-heading"
-          className="rounded-xl border border-slate-800 bg-[#111827] p-6"
+          className="pg-panel"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div className="pg-panel-header">
             <div>
-              <h2
-                id="recent-scans-heading"
-                className="font-display text-lg font-semibold text-slate-100"
-              >
+              <div className="pg-section-kicker">ACTIVITY MONITOR</div>
+              <h2 id="recent-scans-heading" className="pg-panel-title">
                 Recent Scans
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
-                {stats.phishing_detected} phishing · {stats.suspicious_detected} suspicious · {stats.legitimate_detected} legitimate detected overall
+              <p className="pg-panel-description">
+                {stats.phishing_detected} phishing ·{' '}
+                {stats.suspicious_detected} suspicious ·{' '}
+                {stats.legitimate_detected} legitimate detected overall
               </p>
             </div>
+
             <button
               type="button"
               onClick={() => onNavigate('history')}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-400 hover:text-blue-300 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+              className="pg-text-link"
             >
               <span>Full History</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight aria-hidden="true" />
             </button>
           </div>
-          <ul className="mt-4 divide-y divide-slate-800/80">
-            {stats.recent_scans.map((scan) => (
-              <li
-                key={scan.id}
-                className="flex items-center justify-between gap-4 py-3"
-              >
-                <span className="min-w-0 truncate font-mono text-xs text-teal-400">
-                  {truncateUrl(scan.url)}
-                </span>
-                <span className="flex shrink-0 items-center gap-3 text-xs">
-                  <span
-                    className={
-                      scan.risk_category === 'High'
-                        ? 'font-semibold text-red-400'
-                        : scan.risk_category === 'Medium'
-                          ? 'font-semibold text-amber-400'
-                          : 'font-semibold text-emerald-400'
-                    }
-                  >
-                    {scan.risk_score.toFixed(0)}/100
-                  </span>
-                  <span className="text-slate-500 tabular-nums">
-                    {formatScanTime(scan.created_at)}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
+
+          <div className="pg-recent-list">
+            {stats.recent_scans.map((scan) => {
+              const riskClass =
+                scan.risk_category === 'High'
+                  ? 'is-danger'
+                  : scan.risk_category === 'Medium'
+                    ? 'is-warning'
+                    : 'is-success';
+
+              return (
+                <div key={scan.id} className="pg-recent-row">
+                  <div className="pg-recent-url">
+                    <span className="pg-recent-url-indicator" />
+                    <span title={scan.url}>{truncateUrl(scan.url)}</span>
+                  </div>
+
+                  <div className="pg-recent-meta">
+                    <span className={`pg-risk-score ${riskClass}`}>
+                      {scan.risk_score.toFixed(0)}
+                      <span>/100</span>
+                    </span>
+
+                    <span className="pg-recent-time">
+                      {formatScanTime(scan.created_at)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </section>
       )}
 
-      <HealthStatusPanel
-        health={health}
-        isRefreshing={isRefreshing}
-        onRetry={onRefreshHealth}
-      />
+      {/* Health status */}
+      <section className="pg-health-section" aria-label="System health">
+        <HealthStatusPanel
+          health={health}
+          isRefreshing={isRefreshing}
+          onRetry={onRefreshHealth}
+        />
+      </section>
 
-      <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
+      {/* Environment and roadmap */}
+      <div className="pg-dashboard-lower-grid">
+        {/* Environment execution matrix */}
         <section
           aria-labelledby="env-matrix-heading"
-          className="rounded-xl border border-slate-800 bg-[#111827] p-6 xl:col-span-7"
+          className="pg-panel pg-environment-panel"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div className="pg-panel-header">
             <div>
-              <h2
-                id="env-matrix-heading"
-                className="font-display text-lg font-semibold text-slate-100"
-              >
+              <div className="pg-section-kicker">INFRASTRUCTURE</div>
+              <h2 id="env-matrix-heading" className="pg-panel-title">
                 Environment Execution Matrix
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
-                Verified runtime capabilities in Google AI Studio vs. local setup
+              <p className="pg-panel-description">
+                Runtime capabilities across Google AI Studio and local setup
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => onNavigate('about')}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-400 hover:text-blue-300 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+              className="pg-text-link"
             >
-              <span>Setup Instructions</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Setup Guide</span>
+              <ArrowRight aria-hidden="true" />
             </button>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <div className="pg-table-wrapper">
+            <table className="pg-environment-table">
               <thead>
-                <tr className="border-b border-slate-800 text-xs font-medium text-slate-400">
-                  <th className="py-3 pr-4">Component</th>
-                  <th className="py-3 pr-4">AI Studio Container</th>
-                  <th className="py-3">Local Development</th>
+                <tr>
+                  <th>Component</th>
+                  <th>AI Studio Container</th>
+                  <th>Local Development</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80">
+
+              <tbody>
                 {ENVIRONMENT_CAPABILITIES.map((row) => (
-                  <tr key={row.component} className="align-top">
-                    <td className="py-3.5 pr-4">
-                      <p className="font-medium text-slate-100">
+                  <tr key={row.component}>
+                    <td>
+                      <span className="pg-table-component">
                         {row.component}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-400">
-                        {row.notes}
-                      </p>
+                      </span>
+                      <span className="pg-table-notes">{row.notes}</span>
                     </td>
-                    <td className="py-3.5 pr-4 text-xs text-slate-300">
-                      {row.aiStudioStatus}
+
+                    <td>
+                      <span className="pg-table-status">
+                        {row.aiStudioStatus}
+                      </span>
                     </td>
-                    <td className="py-3.5 font-mono text-xs text-teal-400">
-                      {row.localStatus}
+
+                    <td>
+                      <span className="pg-table-local">
+                        {row.localStatus}
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -235,33 +325,33 @@ export function DashboardPage({
           </div>
         </section>
 
+        {/* Milestone roadmap */}
         <section
           aria-labelledby="roadmap-heading"
-          className="rounded-xl border border-slate-800 bg-[#111827] p-6 xl:col-span-5"
+          className="pg-panel pg-roadmap-panel"
         >
-          <div className="flex items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div className="pg-panel-header">
             <div>
-              <h2
-                id="roadmap-heading"
-                className="font-display text-lg font-semibold text-slate-100"
-              >
+              <div className="pg-section-kicker">PROJECT PROGRESS</div>
+              <h2 id="roadmap-heading" className="pg-panel-title">
                 Eight-Week Milestone Plan
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="pg-panel-description">
                 Sequential engineering schedule
               </p>
             </div>
+
             <button
               type="button"
               onClick={() => onNavigate('scanner')}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-400 hover:text-blue-300 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+              className="pg-text-link"
             >
-              <span>Scanner Shell</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Open Scanner</span>
+              <ArrowRight aria-hidden="true" />
             </button>
           </div>
 
-          <ol className="mt-4 divide-y divide-slate-800/80">
+          <ol className="pg-roadmap-list">
             {MILESTONE_ROADMAP.map((item) => {
               const statusLabel =
                 item.status === 'completed'
@@ -269,32 +359,27 @@ export function DashboardPage({
                   : item.status === 'next'
                     ? 'Next'
                     : 'Planned';
-              const statusColor =
+
+              const statusClass =
                 item.status === 'completed'
-                  ? 'text-emerald-400'
+                  ? 'is-success'
                   : item.status === 'next'
-                    ? 'text-blue-400'
-                    : 'text-slate-500';
+                    ? 'is-info'
+                    : 'is-muted';
 
               return (
-                <li
-                  key={item.week}
-                  className="flex items-start justify-between gap-4 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-100">
-                      <span className="font-mono text-xs text-slate-400 tabular-nums">
-                        0{item.week}.
-                      </span>{' '}
-                      {item.title}
-                    </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
-                      {item.summary}
-                    </p>
+                <li key={item.week} className="pg-roadmap-item">
+                  <div className="pg-roadmap-marker">
+                    <span>{String(item.week).padStart(2, '0')}</span>
                   </div>
-                  <span
-                    className={`shrink-0 text-xs font-medium whitespace-nowrap ${statusColor}`}
-                  >
+
+                  <div className="pg-roadmap-content">
+                    <h3>{item.title}</h3>
+                    <p>{item.summary}</p>
+                  </div>
+
+                  <span className={`pg-roadmap-status ${statusClass}`}>
+                    <span />
                     {statusLabel}
                   </span>
                 </li>
@@ -303,6 +388,6 @@ export function DashboardPage({
           </ol>
         </section>
       </div>
-    </div>
+    </main>
   );
 }
