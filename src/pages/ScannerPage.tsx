@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Globe, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Globe, Loader2, ShieldAlert, ShieldCheck, ArrowRight } from 'lucide-react';
 import { ApiError, scanUrl } from '../services/api';
 import type { ScanResult } from '../types/api';
 
@@ -22,14 +22,13 @@ export function ScannerPage({ onScanComplete }: ScannerPageProps) {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!url.trim() || isScanning) {
-      return;
-    }
+    if (!url.trim() || isScanning) return;
+
     setIsScanning(true);
     setError(null);
+
     try {
-      const result = await scanUrl(url.trim(), includeIntel);
-      onScanComplete(result);
+      onScanComplete(await scanUrl(url.trim(), includeIntel));
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -42,70 +41,76 @@ export function ScannerPage({ onScanComplete }: ScannerPageProps) {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <section className="rounded-xl border border-slate-800 bg-[#111827] p-6 sm:p-8">
-        <h2 className="font-display text-2xl font-bold text-slate-100">
-          Analyze a URL
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
-          PhishGuard AI extracts 26 lexical and structural features from the URL
-          and classifies it with a trained Random Forest + XGBoost ensemble.
-          Submitted URLs are <strong className="text-slate-100">never visited, rendered, or executed</strong> —
-          analysis is performed on the URL string only.
-        </p>
+    <main className="pg-scanner">
+      <header className="pg-scanner-header">
+        <div className="pg-eyebrow">
+          <span className="pg-eyebrow-indicator" />
+          THREAT ANALYSIS
+        </div>
+        <h1>URL Security Scanner</h1>
+        <p>Analyze suspicious links using machine learning and domain intelligence.</p>
+      </header>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <section className="pg-scanner-panel">
+        <div className="pg-scanner-heading">
+          <span className="pg-scanner-icon"><ShieldCheck /></span>
           <div>
-            <label
-              htmlFor="scan-url"
-              className="mb-2 block text-xs font-medium text-slate-400"
-            >
-              URL to analyze
-            </label>
-            <div className="relative">
-              <Globe
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-                aria-hidden="true"
-              />
-              <input
-                id="scan-url"
-                type="text"
-                inputMode="url"
-                autoComplete="off"
-                spellCheck={false}
-                value={url}
-                onChange={(event) => setUrl(event.target.value)}
-                placeholder="https://example.com/login"
-                className="w-full rounded-lg border border-slate-700 bg-[#0B1120] py-3 pl-10 pr-4 font-mono text-sm text-slate-100 placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-              />
-            </div>
+            <h2>Analyze a URL</h2>
+            <p>Submit a URL to evaluate its potential security risk.</p>
+          </div>
+        </div>
+
+        <div className="pg-scanner-notice">
+          <ShieldCheck aria-hidden="true" />
+          <p>
+            Analysis uses 26 lexical and structural URL features with a trained
+            Random Forest + XGBoost ensemble. URLs are <strong>never visited,
+            rendered, or executed.</strong>
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="pg-scanner-form">
+          <label htmlFor="scan-url">URL TO ANALYZE</label>
+
+          <div className="pg-url-input">
+            <Globe aria-hidden="true" />
+            <input
+              id="scan-url"
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+              placeholder="https://example.com/login"
+            />
+            {url && (
+              <button type="button" onClick={() => setUrl('')} aria-label="Clear URL">
+                ×
+              </button>
+            )}
           </div>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-800 bg-[#0B1120] p-3.5">
+          <label className="pg-intel-option">
             <input
               type="checkbox"
               checked={includeIntel}
               onChange={(event) => setIncludeIntel(event.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-blue-500 focus:ring-blue-500"
             />
-            <span>
-              <span className="block text-sm font-medium text-slate-200">
-                Include domain intelligence (optional)
-              </span>
-              <span className="mt-0.5 block text-xs leading-relaxed text-slate-400">
-                SSRF-guarded DNS, TLS certificate, and WHOIS metadata checks.
-                Never fetches page content, never follows redirects, and blocks
-                private/loopback address ranges.
-              </span>
+            <span className="pg-intel-content">
+              <strong>Include domain intelligence</strong>
+              <small>
+                Optional SSRF-guarded DNS, TLS certificate, and WHOIS checks.
+                No page fetching or redirect following; private and loopback
+                addresses are blocked.
+              </small>
             </span>
+            <span className="pg-optional-tag">OPTIONAL</span>
           </label>
 
           {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-300"
-            >
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="pg-scanner-error" role="alert">
+              <ShieldAlert aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
@@ -113,45 +118,54 @@ export function ScannerPage({ onScanComplete }: ScannerPageProps) {
           <button
             type="submit"
             disabled={!url.trim() || isScanning}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            className="pg-scan-button"
           >
             {isScanning ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Analyzing URL...</span>
+                <Loader2 className="pg-spin" />
+                Analyzing URL...
               </>
             ) : (
               <>
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                <span>Scan URL</span>
+                <ShieldCheck />
+                Scan URL
+                <ArrowRight className="pg-scan-arrow" />
               </>
             )}
           </button>
         </form>
       </section>
 
-      <section className="rounded-xl border border-slate-800 bg-[#111827] p-6">
-        <h3 className="text-sm font-semibold text-slate-200">
-          Try an example
-        </h3>
-        <div className="mt-3 flex flex-col gap-2">
-          {EXAMPLE_URLS.map((example) => (
+      <section className="pg-scanner-examples">
+        <div className="pg-examples-heading">
+          <div>
+            <span className="pg-section-kicker">QUICK TEST</span>
+            <h2>Try an example</h2>
+          </div>
+          <span>3 SAMPLE URLS</span>
+        </div>
+
+        <div className="pg-example-list">
+          {EXAMPLE_URLS.map((example, index) => (
             <button
               key={example}
               type="button"
               onClick={() => setUrl(example)}
-              className="truncate rounded-lg border border-slate-800 bg-[#0B1120] px-4 py-2.5 text-left font-mono text-xs text-teal-400 transition-colors hover:border-slate-700 hover:bg-slate-800/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="pg-example-button"
             >
-              {example}
+              <span className="pg-example-number">0{index + 1}</span>
+              <span title={example}>{example}</span>
+              <ArrowRight aria-hidden="true" />
             </button>
           ))}
         </div>
-        <p className="mt-4 text-xs leading-relaxed text-slate-500">
-          Risk estimator only. No automated analyzer can guarantee that a
-          website is safe — always verify the registered domain before entering
+
+        <p className="pg-scanner-disclaimer">
+          Risk estimation only. No automated analyzer can guarantee that a
+          website is safe. Always verify the registered domain before entering
           credentials.
         </p>
       </section>
-    </div>
+    </main>
   );
 }
