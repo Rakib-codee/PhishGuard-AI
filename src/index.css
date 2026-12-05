@@ -1635,3 +1635,65 @@ aside nav::-webkit-scrollbar-thumb:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+
+/* =========================================
+   PHISHGUARD AI — CYBERSECURITY TYPOGRAPHY
+========================================= */
+
+:root {
+  --font-heading: 'Space Grotesk', sans-serif;
+  --font-body: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-terminal: 'Share Tech Mono', monospace;
+  --font-quantico: 'Quantico', sans-serif;
+  --font-pixel: 'Silkscreen', sans-serif;
+}
+
+/* Default typography */
+html,
+body,
+#root {
+  font-family: var(--font-body);
+}
+
+/* Main headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.035em;
+}
+
+/* Technical data */
+code,
+pre,
+kbd,
+samp,
+.pg-monospace,
+.pg-metric-monospace {
+  font-family: var(--font-mono);
+}
+
+/* Terminal-style labels */
+.pg-eyebrow,
+.pg-section-kicker,
+.pg-optional-tag,
+.pg-example-number {
+  font-family: var(--font-terminal);
+  letter-spacing: 0.08em;
+}
+
+/* Military / tactical-inspired typography */
+.pg-quantico {
+  font-family: var(--font-quantico);
+}
+
+/* Pixel / retro hacker typography */
+.pg-silkscreen {
+  font-family: var(--font-pixel);
+}
