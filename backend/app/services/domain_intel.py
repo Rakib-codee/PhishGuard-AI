@@ -30,47 +30,67 @@ TLS_TIMEOUT_SECONDS = 4.0
 TLS_PORT = 443
 
 
-def _lookup_dns(hostname: str) -> tuple[list[str], int | None, list[str]]:
-    """Resolve A records and count MX records with a bounded timeout."""
+def _lookup_mx(hostname: str) -> tuple[int | None, list[str]]:
+    """Count MX records with a bounded timeout.
+
+    A definitive "no MX" answer returns 0 (so the risk adjustment can
+    fire); a timeout or resolver failure returns None (unknown).
+    A records are not re-resolved here: the caller already holds the
+    SSRF-validated addresses from ``resolve_hostname_safely``.
+    """
     findings: list[str] = []
     resolver = dns.resolver.Resolver()
     resolver.lifetime = DNS_TIMEOUT_SECONDS
     resolver.timeout = DNS_TIMEOUT_SECONDS
 
     try:
-        answers = resolver.resolve(hostname, "A")
-        addresses = sorted({answer.to_text() for answer in answers})
-    except (dns.exception.DNSException, ValueError) as exc:
-        raise SSRFBlockedError(f"DNS resolution failed: {exc}") from exc
-
-    mx_count: int | None = 0
-    try:
         mx_answers = resolver.resolve(hostname, "MX")
-        mx_count = len(list(mx_answers))
-    except (dns.exception.DNSException, ValueError):
-        mx_count = None
+        return len(list(mx_answers)), findings
+    except (dns.resolver.NoAnswer, dns.resolver.NXDOMAIN):
         findings.append("No MX records found (domain may not accept email).")
+        return 0, findings
+    except (dns.exception.DNSException, ValueError):
+        findings.append("MX lookup unavailable.")
+        return None, findings
 
-    return addresses, mx_count, findings
 
+def _inspect_tls(
+    hostname: str, addresses: list[str]
+) -> dict[str, Any]:
+    """Open a TLS handshake to read certificate metadata only (no HTTP).
 
-def _inspect_tls(hostname: str) -> dict[str, Any]:
-    """Open a TLS handshake to read certificate metadata only (no HTTP)."""
+    Connects to an SSRF-validated IP address (never re-resolves the
+    hostname, which would reopen a DNS-rebinding window) while using
+    the hostname for SNI and certificate verification.
+    ``tls_available`` is False when no validated address completes a
+    handshake, so the risk adjustment in ``services.risk`` can fire.
+    """
     result: dict[str, Any] = {
-        "tls_available": None,
+        "tls_available": False,
         "tls_issuer": None,
         "tls_days_until_expiry": None,
         "tls_self_signed": None,
     }
     context = ssl.create_default_context()
-    try:
-        with socket.create_connection(
-            (hostname, TLS_PORT), timeout=TLS_TIMEOUT_SECONDS
-        ) as sock:
-            with context.wrap_socket(sock, server_hostname=hostname) as tls:
-                cert = tls.getpeercert()
-    except (ssl.SSLError, socket.error, OSError) as exc:
-        logger.info("TLS inspection unavailable for %s: %s", hostname, exc)
+    cert = None
+    for address in addresses:
+        try:
+            with socket.create_connection(
+                (address, TLS_PORT), timeout=TLS_TIMEOUT_SECONDS
+            ) as sock:
+                with context.wrap_socket(
+                    sock, server_hostname=hostname
+                ) as tls:
+                    cert = tls.getpeercert()
+            break
+        except (ssl.SSLError, socket.error, OSError) as exc:
+            logger.info(
+                "TLS inspection unavailable for %s via %s: %s",
+                hostname,
+                address,
+                exc,
+            )
+    if cert is None:
         return result
 
     result["tls_available"] = True
@@ -170,14 +190,10 @@ def analyze_domain(url: str) -> dict[str, Any]:
             ],
         }
 
-    dns_mx: int | None = None
-    try:
-        _, dns_mx, dns_findings = _lookup_dns(hostname)
-        findings.extend(dns_findings)
-    except SSRFBlockedError as exc:
-        findings.append(str(exc))
+    dns_mx, dns_findings = _lookup_mx(hostname)
+    findings.extend(dns_findings)
 
-    tls = _inspect_tls(hostname)
+    tls = _inspect_tls(hostname, addresses)
     if tls["tls_available"]:
         if tls["tls_days_until_expiry"] is not None and tls["tls_days_until_expiry"] < 0:
             findings.append("TLS certificate is expired.")

@@ -83,6 +83,9 @@ export function HistoryPage({ onSelectScan }: HistoryPageProps) {
   };
 
   const handleDelete = async (scanId: number) => {
+    if (!window.confirm('Delete this scan record permanently?')) {
+      return;
+    }
     setDeletingId(scanId);
     try {
       await deleteScan(scanId);
@@ -117,7 +120,7 @@ export function HistoryPage({ onSelectScan }: HistoryPageProps) {
             </p>
           </div>
           <a
-            href={csvExportUrl()}
+            href={csvExportUrl(search, classification)}
             download
             className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/70 px-4 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >

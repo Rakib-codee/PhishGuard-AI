@@ -53,17 +53,17 @@ in the codebase.
 - Both trained on the identical feature matrix; inference averages the two
   phishing probabilities (ensemble) and reports each model separately.
 
-## 5. Evaluation Results (held-out test set, 4,869 URLs)
+## 5. Evaluation Results (held-out test set, 4,885 URLs)
 
 | Metric | Random Forest | XGBoost |
 | :--- | ---: | ---: |
-| Accuracy | 99.26% | 99.34% |
-| Precision | 99.30% | 99.38% |
-| Recall | 99.22% | 99.30% |
-| F1 score | 99.26% | 99.34% |
-| ROC-AUC | 0.9998 | 0.9998 |
-| False-positive rate | 0.70% | 0.61% |
-| Confusion matrix (TN/FP/FN/TP) | 2424 / 17 / 19 / 2409 | 2426 / 15 / 17 / 2411 |
+| Accuracy | 99.06% | 98.67% |
+| Precision | 99.38% | 99.30% |
+| Recall | 98.73% | 98.04% |
+| F1 score | 99.06% | 98.66% |
+| ROC-AUC | 0.9998 | 0.9996 |
+| False-positive rate | 0.62% | 0.70% |
+| Confusion matrix (TN/FP/FN/TP) | 2422 / 15 / 31 / 2417 | 2420 / 17 / 48 / 2400 |
 
 Top global feature importances (Random Forest): `num_digits`, `uses_https`,
 `num_dots`, `num_subdomains`, `digit_ratio`, `url_length`.
@@ -79,7 +79,7 @@ Top global feature importances (Random Forest): `num_digits`, `uses_https`,
 
 ## 6. Risk Scoring & Explainability (Milestones 5–6)
 
-`risk_score = ensemble_probability × 100`, bounded adjustments (≤ ±15) from
+`risk_score = ensemble_probability × 100`, bounded adjustments (up to +15) from
 opt-in domain intelligence (newly registered domain, missing/self-signed TLS,
 absent MX records). Categories: **Low 0–29**, **Medium 30–69**, **High 70–100**
 (mapping to legitimate / suspicious / phishing). Explanations rank observed

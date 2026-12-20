@@ -164,7 +164,9 @@ def _registered_domain_parts(hostname: str) -> tuple[list[str], str]:
     multi-label TLD list; deterministic and offline by design.
     """
     labels = [label for label in hostname.split(".") if label]
-    if len(labels) <= 2:
+    if len(labels) <= 2 or _is_ip_host(hostname):
+        # An IP host has no subdomains/registered domain split; returning
+        # the last labels would invent a domain such as "168.1.1".
         return [], hostname
 
     tld_labels = 1
@@ -239,13 +241,22 @@ def extract_features(url: str) -> dict[str, float]:
 
     brand_match = False
     if hostname:
-        brands_found = set(_brand_pattern().findall(hostname))
-        if brands_found:
-            # A brand is suspicious only when it appears outside the
-            # registered domain label (e.g. paypal.com.evil-host.tk).
-            brand_match = any(
-                brand not in registered for brand in brands_found
-            )
+        # Compare whole hyphen/dot-separated tokens, not substrings, so
+        # "paypal-secure.com" and "paypal.com.evil-host.tk" are flagged
+        # while innocent words containing a brand ("pineapple.com"
+        # contains "apple") and the brand's own domain
+        # ("login.paypal.com") are not.
+        tokens = {
+            token
+            for label in hostname.split(".")
+            for token in label.split("-")
+            if token
+        }
+        registered_label = registered.split(".")[0] if registered else ""
+        brand_match = any(
+            brand in tokens and brand != registered_label
+            for brand in IMPERSONATED_BRANDS
+        )
 
     non_default_port = parsed.port not in (None, 80, 443)
     params = _PARAM_PATTERN.findall("?" + query) if query else []

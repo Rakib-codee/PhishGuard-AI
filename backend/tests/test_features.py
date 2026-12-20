@@ -79,3 +79,27 @@ def test_feature_schema_document_is_complete() -> None:
     schema = feature_schema_document()
     assert schema["feature_count"] == FEATURE_COUNT
     assert len(schema["feature_names"]) == FEATURE_COUNT
+
+
+def test_registered_domain_for_ip_host_is_the_ip() -> None:
+    assert registered_domain("http://192.168.1.1:8080/login") == "192.168.1.1"
+    assert extract_features("http://192.168.1.1/login")["num_subdomains"] == 0.0
+
+
+def test_brand_token_in_lookalike_domain_is_flagged() -> None:
+    for url in (
+        "https://paypal-secure.com/login",
+        "https://secure-paypal-login.example.tk/",
+        "https://paypal.com.evil-host.tk/login",
+    ):
+        features = extract_features(url)
+        assert features["brand_in_hostname_mismatch"] == 1.0, url
+
+
+def test_brand_substring_inside_innocent_word_is_not_flagged() -> None:
+    # "pineapple" contains "apple" but is not impersonation.
+    features = extract_features("https://www.pineapple.com/recipes")
+    assert features["brand_in_hostname_mismatch"] == 0.0
+    # The brand's own subdomain is legitimate.
+    features = extract_features("https://login.paypal.com/")
+    assert features["brand_in_hostname_mismatch"] == 0.0

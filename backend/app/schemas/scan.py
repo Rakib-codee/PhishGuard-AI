@@ -25,6 +25,41 @@ class ScanRequest(BaseModel):
     )
 
 
+MAX_BULK_URLS = 50
+
+
+class BulkScanRequest(BaseModel):
+    """Payload accepted by POST /api/scan/bulk (max 50 URLs)."""
+
+    urls: list[str] = Field(
+        min_length=1,
+        max_length=MAX_BULK_URLS,
+        description="URLs to analyze, one scan record is saved per URL.",
+    )
+    include_domain_intel: bool = Field(
+        default=False,
+        description="Opt-in SSRF-guarded domain intelligence per URL.",
+    )
+
+
+class BulkScanItemResult(BaseModel):
+    """One row of a bulk scan: either a saved scan or an error."""
+
+    url: str
+    success: bool
+    scan: "ScanResponse | None" = None
+    error: str | None = None
+
+
+class BulkScanResponse(BaseModel):
+    """Bulk scan summary; one bad URL never fails the whole batch."""
+
+    total: int
+    succeeded: int
+    failed: int
+    results: list[BulkScanItemResult]
+
+
 class FeatureContribution(BaseModel):
     """One feature's observed value and contribution to the prediction."""
 

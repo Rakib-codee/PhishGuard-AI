@@ -18,6 +18,7 @@ interface DashboardPageProps {
   isRefreshing: boolean;
   onRefreshHealth: () => void;
   onNavigate: (page: PageId) => void;
+  onSelectScan: (scanId: number) => void;
 }
 
 export function DashboardPage({
@@ -25,6 +26,7 @@ export function DashboardPage({
   isRefreshing,
   onRefreshHealth,
   onNavigate,
+  onSelectScan,
 }: DashboardPageProps) {
   const [stats, setStats] = useState<DashboardStats | null>(null);
 
@@ -227,7 +229,13 @@ export function DashboardPage({
                     : 'is-success';
 
               return (
-                <div key={scan.id} className="pg-recent-row">
+                <button
+                  key={scan.id}
+                  type="button"
+                  onClick={() => onSelectScan(scan.id)}
+                  className="pg-recent-row w-full text-left"
+                  title={`Open scan result for ${scan.url}`}
+                >
                   <div className="pg-recent-url">
                     <span className="pg-recent-url-indicator" />
                     <span title={scan.url}>{truncateUrl(scan.url)}</span>
@@ -243,7 +251,7 @@ export function DashboardPage({
                       {formatScanTime(scan.created_at)}
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>

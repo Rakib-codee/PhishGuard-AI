@@ -36,6 +36,11 @@ def combine_risk(
             delta += 5.0
             adjustments.append("+5: self-signed TLS certificate")
 
+        expiry = domain_intel.get("tls_days_until_expiry")
+        if isinstance(expiry, int) and expiry < 0:
+            delta += 5.0
+            adjustments.append("+5: expired TLS certificate")
+
         if domain_intel.get("dns_mx_records") == 0:
             delta += 2.0
             adjustments.append("+2: domain publishes no MX records")

@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.responses import StreamingResponse
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -18,6 +18,9 @@ from app.ml.inference import ml_engine
 from app.models.scan import ScanRecord
 from app.schemas.scan import (
     AnalyticsResponse,
+    BulkScanItemResult,
+    BulkScanRequest,
+    BulkScanResponse,
     DailyScanCount,
     DashboardStatsResponse,
     ScanListItem,
@@ -61,6 +64,68 @@ def create_scan(payload: ScanRequest, db: Session = Depends(get_db)) -> ScanResp
     return record_to_response(record)
 
 
+@router.post(
+    "/scan/bulk",
+    response_model=BulkScanResponse,
+    summary="Analyze up to 50 URLs in one batch",
+)
+def create_bulk_scan(
+    payload: BulkScanRequest, db: Session = Depends(get_db)
+) -> BulkScanResponse:
+    """Scan many URLs, saving one record each.
+
+    Invalid URLs are reported per-row instead of failing the batch,
+    so a pasted list with one typo still returns the other results.
+    """
+    if not ml_engine.is_ready():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "ML models are not trained yet. Run "
+                "ml/training/train_model.py to produce the model artifacts."
+            ),
+        )
+    results: list[BulkScanItemResult] = []
+    for raw_url in payload.urls:
+        candidate = raw_url.strip()
+        if not candidate:
+            results.append(
+                BulkScanItemResult(
+                    url=raw_url, success=False, error="URL cannot be empty."
+                )
+            )
+            continue
+        try:
+            record = perform_scan(
+                db, candidate, payload.include_domain_intel
+            )
+        except URLValidationError as exc:
+            db.rollback()
+            results.append(
+                BulkScanItemResult(
+                    url=candidate, success=False, error=str(exc)
+                )
+            )
+        else:
+            results.append(
+                BulkScanItemResult(
+                    url=candidate,
+                    success=True,
+                    scan=record_to_response(record),
+                )
+            )
+    succeeded = sum(1 for item in results if item.success)
+    logger.info(
+        "Bulk scan completed: %d/%d succeeded", succeeded, len(results)
+    )
+    return BulkScanResponse(
+        total=len(results),
+        succeeded=succeeded,
+        failed=len(results) - succeeded,
+        results=results,
+    )
+
+
 @router.get(
     "/scans",
     response_model=ScanListResponse,
@@ -82,8 +147,12 @@ def list_scans(
 
     if search:
         pattern = f"%{search.strip()}%"
-        query = query.where(ScanRecord.url.ilike(pattern))
-        count_query = count_query.where(ScanRecord.url.ilike(pattern))
+        condition = or_(
+            ScanRecord.url.ilike(pattern),
+            ScanRecord.domain.ilike(pattern),
+        )
+        query = query.where(condition)
+        count_query = count_query.where(condition)
     if classification:
         query = query.where(ScanRecord.classification == classification)
         count_query = count_query.where(ScanRecord.classification == classification)
@@ -153,13 +222,26 @@ def delete_scan(scan_id: int, db: Session = Depends(get_db)):
     "/export/csv",
     summary="Export the complete scan history as CSV",
 )
-def export_scans_csv(db: Session = Depends(get_db)) -> StreamingResponse:
-    """Stream every scan record as a CSV report."""
-    records = (
-        db.execute(select(ScanRecord).order_by(ScanRecord.created_at.desc()))
-        .scalars()
-        .all()
-    )
+def export_scans_csv(
+    db: Session = Depends(get_db),
+    search: str | None = Query(default=None, max_length=255),
+    classification: str | None = Query(
+        default=None, pattern="^(legitimate|suspicious|phishing)$"
+    ),
+) -> StreamingResponse:
+    """Stream scan history as CSV, honouring the history filters."""
+    query = select(ScanRecord).order_by(ScanRecord.created_at.desc())
+    if search:
+        pattern = f"%{search.strip()}%"
+        query = query.where(
+            or_(
+                ScanRecord.url.ilike(pattern),
+                ScanRecord.domain.ilike(pattern),
+            )
+        )
+    if classification:
+        query = query.where(ScanRecord.classification == classification)
+    records = db.execute(query).scalars().all()
 
     buffer = io.StringIO()
     writer = csv.writer(buffer)

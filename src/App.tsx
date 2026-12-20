@@ -56,6 +56,7 @@ export default function App() {
                 isRefreshing={isRefreshing}
                 onRefreshHealth={() => void checkHealth()}
                 onNavigate={setActivePage}
+                onSelectScan={handleSelectScanFromHistory}
               />
             )}
 

@@ -37,6 +37,16 @@ ranked `explanation`, `guidance`, optional `domain_intel`, `created_at`.
 
 Errors: `422` invalid/unsafe URL (details in `detail`), `503` models not trained.
 
+### `POST /api/scan/bulk`
+Analyze up to 50 URLs in one batch. Request:
+```json
+{ "urls": ["https://example.com", "http://evil.tk/login"], "include_domain_intel": false }
+```
+Returns `{ total, succeeded, failed, results }` where each result is
+`{ url, success, scan, error }`. One invalid URL never fails the batch;
+every successful URL is persisted like a single scan. `422` if the list
+is empty or longer than 50, `503` if models are not trained.
+
 ### `GET /api/scans`
 History list. Query params: `search`, `classification`
 (`legitimate|suspicious|phishing`), `page` (≥1), `page_size` (1–100),
