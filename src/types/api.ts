@@ -96,6 +96,20 @@ export interface ScanResult {
   created_at: string;
 }
 
+export interface BulkScanItemResult {
+  url: string;
+  success: boolean;
+  scan: ScanResult | null;
+  error: string | null;
+}
+
+export interface BulkScanResponse {
+  total: number;
+  succeeded: number;
+  failed: number;
+  results: BulkScanItemResult[];
+}
+
 export interface ScanListItem {
   id: number;
   url: string;

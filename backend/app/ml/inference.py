@@ -58,6 +58,29 @@ FEATURE_DESCRIPTIONS: dict[str, tuple[str, str]] = {
 # Features where a LOW value raises risk (absence is suspicious).
 LOW_VALUE_RISK_FEATURES = frozenset({"uses_https"})
 
+# Continuous features are only "raises risk" above a plainly unusual
+# value; below it they are neutral/lowering instead of every non-zero
+# length being reported as suspicious.
+RISK_THRESHOLDS: dict[str, float] = {
+    "url_length": 75,
+    "hostname_length": 30,
+    "path_length": 40,
+    "query_length": 30,
+    "num_dots": 4,
+    "num_hyphens": 3,
+    "num_underscores": 1,
+    "num_slashes": 5,
+    "num_digits": 6,
+    "digit_ratio": 0.15,
+    "num_special_chars": 4,
+    "hostname_entropy": 3.8,
+    "num_subdomains": 2,
+    "subdomain_hyphens": 1,
+    "tld_length": 6,
+    "num_params": 3,
+    "suspicious_keyword_count": 1,
+}
+
 
 @dataclass
 class PredictionResult:
@@ -184,7 +207,14 @@ class MLEngine:
             direction = "neutral"
             if name in LOW_VALUE_RISK_FEATURES:
                 direction = "raises_risk" if value < 0.5 else "lowers_risk"
+            elif name in RISK_THRESHOLDS:
+                direction = (
+                    "raises_risk"
+                    if value > RISK_THRESHOLDS[name]
+                    else "lowers_risk"
+                )
             elif importance > 0:
+                # Binary flags (IP host, @, punycode, shortener, ...).
                 direction = "raises_risk" if value > 0 else "lowers_risk"
 
             contributions.append(
@@ -197,7 +227,7 @@ class MLEngine:
                         f"{description}: {value:g}. "
                         + (risk_note.capitalize() + "." if direction == "raises_risk" else "")
                     ).strip(),
-                    "_score": importance * (1.0 if value > 0 or name in LOW_VALUE_RISK_FEATURES and value < 0.5 else 0.25),
+                    "_score": importance * (1.0 if direction == "raises_risk" else 0.25),
                 }
             )
 

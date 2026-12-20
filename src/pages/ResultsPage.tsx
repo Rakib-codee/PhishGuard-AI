@@ -3,6 +3,8 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   CheckCircle2,
+  Copy,
+  Download,
   Globe,
   Loader2,
   Minus,
@@ -108,6 +110,7 @@ export function ResultsPage({ scan, scanId, onNewScan }: ResultsPageProps) {
   const [isLoading, setIsLoading] = useState(!scan && scanId !== null);
   const [error, setError] = useState<string | null>(null);
   const [showAllFeatures, setShowAllFeatures] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (scan) {
@@ -184,6 +187,36 @@ export function ResultsPage({ scan, scanId, onNewScan }: ResultsPageProps) {
     );
   }
 
+  const copySummary = async () => {
+    const summary = [
+      `PhishGuard AI scan #${loadedScan.id}`,
+      `URL: ${loadedScan.url}`,
+      `Domain: ${loadedScan.domain}`,
+      `Classification: ${classificationLabel(loadedScan.classification)}`,
+      `Risk score: ${loadedScan.risk_score.toFixed(0)}/100 (${loadedScan.risk_category})`,
+      `Phishing probability: ${formatProbability(loadedScan.phishing_probability)}`,
+      'Risk estimate only — no automated scan can guarantee a site is safe.',
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const downloadReport = () => {
+    const blob = new Blob([JSON.stringify(loadedScan, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `phishguard_scan_${loadedScan.id}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
   const featureEntries = Object.entries(loadedScan.features);
   const visibleFeatures = showAllFeatures
     ? featureEntries
@@ -217,6 +250,24 @@ export function ResultsPage({ scan, scanId, onNewScan }: ResultsPageProps) {
               Registered domain:{' '}
               <span className="font-mono text-slate-300">{loadedScan.domain}</span>
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void copySummary()}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:bg-slate-800"
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                {copied ? 'Copied!' : 'Copy summary'}
+              </button>
+              <button
+                type="button"
+                onClick={downloadReport}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:bg-slate-800"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Download report (JSON)
+              </button>
+            </div>
 
             <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-lg border border-slate-800 bg-[#0B1120] p-4">

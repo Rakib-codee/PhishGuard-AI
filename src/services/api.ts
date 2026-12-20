@@ -1,6 +1,7 @@
 import axios from 'axios';
 import type {
   AnalyticsResponse,
+  BulkScanResponse,
   DashboardStats,
   HealthCheckResult,
   HealthResponse,
@@ -92,6 +93,24 @@ export async function scanUrl(
   }
 }
 
+export async function scanBulkUrls(
+  urls: string[],
+  includeDomainIntel: boolean
+): Promise<BulkScanResponse> {
+  try {
+    const response = await apiClient.post<BulkScanResponse>(
+      '/scan/bulk',
+      { urls, include_domain_intel: includeDomainIntel },
+      // A 50-URL batch (especially with domain intel) needs longer
+      // than the default 10s single-request timeout.
+      { timeout: 120000 }
+    );
+    return response.data;
+  } catch (error) {
+    throw extractErrorMessage(error, 'The bulk scan could not be completed.');
+  }
+}
+
 export interface ScanHistoryQuery {
   search?: string;
   classification?: string;
@@ -136,8 +155,17 @@ export async function deleteScan(scanId: number): Promise<void> {
   }
 }
 
-export function csvExportUrl(): string {
-  return `${apiClient.defaults.baseURL ?? '/api'}/export/csv`;
+export function csvExportUrl(
+  search?: string,
+  classification?: string
+): string {
+  const params = new URLSearchParams();
+  if (search?.trim()) params.set('search', search.trim());
+  if (classification) params.set('classification', classification);
+  const query = params.toString();
+  return `${apiClient.defaults.baseURL ?? '/api'}/export/csv${
+    query ? `?${query}` : ''
+  }`;
 }
 
 export async function fetchAnalytics(): Promise<AnalyticsResponse> {

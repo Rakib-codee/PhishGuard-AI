@@ -45,17 +45,17 @@
 
 ---
 
-## 📊 Model Performance (Held-Out Test Set — 4,869 Unseen-Domain URLs)
+## 📊 Model Performance (Held-Out Test Set — 4,885 Unseen-Domain URLs)
 
 | Metric | 🌲 Random Forest | ⚡ XGBoost |
 | :--- | :---: | :---: |
-| **Accuracy** | 99.26% | 99.34% |
-| **Precision** | 99.30% | 99.38% |
-| **Recall** | 99.22% | 99.30% |
-| **F1 Score** | 99.26% | 99.34% |
-| **ROC-AUC** | 0.9998 | 0.9998 |
-| **False-Positive Rate** | 0.70% | 0.61% |
-| **Confusion Matrix** (TN / FP / FN / TP) | 2424 / 17 / 19 / 2409 | 2426 / 15 / 17 / 2411 |
+| **Accuracy** | 99.06% | 98.67% |
+| **Precision** | 99.38% | 99.30% |
+| **Recall** | 98.73% | 98.04% |
+| **F1 Score** | 99.06% | 98.66% |
+| **ROC-AUC** | 0.9998 | 0.9996 |
+| **False-Positive Rate** | 0.62% | 0.70% |
+| **Confusion Matrix** (TN / FP / FN / TP) | 2422 / 15 / 31 / 2417 | 2420 / 17 / 48 / 2400 |
 
 > **Anti-leakage guarantee:** the test set is a **domain-grouped split** — no registered domain appears in both train and test. Metrics measure generalization to *unseen domains*, not memorization. Details: [docs/methodology.md](docs/methodology.md).
 
@@ -149,7 +149,7 @@ Artifacts → `ml/models/` (`*.joblib`, `feature_schema.json`, `model_metadata.j
 | View | What it does |
 | :--- | :--- |
 | **Dashboard** | Live platform metrics, backend health verification, recent scans, environment matrix |
-| **URL Scanner** | Validated submission with opt-in domain intelligence; example URLs included |
+| **URL Scanner** | Single + bulk scanning (paste or upload .txt/.csv, up to 50 URLs, batch CSV download) with opt-in domain intelligence; example URLs included |
 | **Scan Results** | SVG risk gauge, ensemble probabilities, ranked feature attribution, domain findings, security guidance |
 | **Scan History** | Search · filter · sort · paginate · delete · CSV export of the full audit log |
 | **Analytics** | Daily trend lines, classification donut, 0–100 risk-band histogram |
@@ -166,6 +166,7 @@ Base: `http://127.0.0.1:8001/api` — full request/response reference in [docs/a
 | :--- | :--- | :--- |
 | `GET` | `/health` | Service, database & ML-engine readiness |
 | `POST` | `/scan` | Analyze + persist a URL (optional SSRF-guarded intel) |
+| `POST` | `/scan/bulk` | Analyze up to 50 URLs in one batch (per-URL errors) |
 | `GET` | `/scans` | History — search, filter, sort, pagination |
 | `GET` | `/scans/{id}` | Full scan detail (features · explanation · intel) |
 | `DELETE` | `/scans/{id}` | Remove a record |
